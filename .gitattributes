@@ -1,0 +1,9 @@
+* text=auto
+*.sh text eol=lf
+*.py text eol=lf
+*.launch.py text eol=lf
+*.onnx binary
+*.engine binary
+*.pcd binary
+*.png binary
+*.jpg binary

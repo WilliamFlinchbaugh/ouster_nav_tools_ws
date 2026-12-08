@@ -1,0 +1,28 @@
+# Build and runtime output
+/build/
+/install/
+/log/
+/bags/
+**/build/
+**/install/
+**/log/
+**/__pycache__/
+*.pyc
+*.engine
+*.zip
+*.tar.gz
+
+# External/installer-managed Autoware repositories
+/src/autoware/
+/src/core/
+/src/universe/
+/src/launcher/
+/src/sensor_component/
+/src/ouster_ros_src/
+
+# Generated TensorRT metadata
+/resources/centerpoint/*.json
+
+# Local environments
+.venv/
+**/.venv/

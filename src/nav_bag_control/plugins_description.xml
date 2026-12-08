@@ -1,0 +1,7 @@
+<library path="nav_bag_control">
+  <class name="nav_bag_control/Bag Control"
+         type="nav_bag_control::BagControlPanel"
+         base_class_type="rviz_common::Panel">
+    <description>Record and replay ROS 2 bags with simple buttons.</description>
+  </class>
+</library>
