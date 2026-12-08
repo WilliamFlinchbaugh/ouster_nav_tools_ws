@@ -31,7 +31,8 @@ need to extend the converter.
 You will need:
 
 - Ubuntu 24.04 (native or WSL2)
-- Internet access for cloning Autoware and installing rosdep deps
+- Internet access for cloning the workspace, its submodules, Autoware, and rosdep deps
+- Git access to `https://github.com/WilliamFlinchbaugh/ouster_nav_tools_ws.git`
 - ROS 2 Jazzy
 - Git, colcon, rosdep, rviz2
 - A CUDA-capable GPU and working NVIDIA driver if you want CenterPoint
@@ -108,6 +109,11 @@ A useful workspace layout looks like:
 
 ```text
 ~/ouster_nav_tools_ws
+├── .gitignore
+├── .gitmodules
+├── README.md
+├── SETUP.md
+├── update.sh
 ├── resources/
 │   ├── centerpoint/
 │   │   ├── pts_voxel_encoder.onnx
@@ -119,19 +125,16 @@ A useful workspace layout looks like:
 │   ├── nav_launcher/
 │   ├── nav_bag_control/
 │   └── Traversability/
-├── bags/              # created automatically for recordings
-└── SETUP.md
+└── bags/              # created automatically for recordings
 ```
 
-Copy your model files into:
+The shared repository already includes the ONNX models and parameter files under
+`resources/centerpoint`, plus the sample PCD used by dummy mode. If you use a
+custom model bundle, copy it into the same folder:
 
 ```bash
 mkdir -p ~/ouster_nav_tools_ws/resources/centerpoint
-# copy the ONNX + param files there, or use:
-# cp -r /path/to/centerpoint/* ~/ouster_nav_tools_ws/resources/centerpoint/
-#
-# Dummy mode also needs a sample PCD:
-# cp /path/to/frame_000016.pcd ~/ouster_nav_tools_ws/resources/
+cp -r /path/to/centerpoint/* ~/ouster_nav_tools_ws/resources/centerpoint/
 ```
 
 The setup creates two engine files automatically beside the ONNX files:
@@ -141,23 +144,41 @@ pts_voxel_encoder.engine
 pts_backbone_neck_head.engine
 ```
 
-## 5. Copy your existing packages
+## 5. Get the workspace
 
-There are two ways to move the stack to another host.
+The workspace is distributed as one repository. `src/nav_launcher` and
+`src/Traversability` are Git submodules; `src/nav_bag_control`, `SETUP.md`,
+`README.md`, and `resources/` are tracked directly in the root repository.
 
-### Option A: clone your source control
-
-If your code is already in Git, do something like:
+### Option A: clone the repository (recommended)
 
 ```bash
-git clone <your-nav_launcher-repo> ~/ouster_nav_tools_ws/src/nav_launcher
-git clone <your-nav_bag_control-repo> ~/ouster_nav_tools_ws/src/nav_bag_control
-git clone <your-Traversability-repo> ~/ouster_nav_tools_ws/src/Traversability
+git clone --recurse-submodules --jobs 4 \
+  https://github.com/WilliamFlinchbaugh/ouster_nav_tools_ws.git \
+  ~/ouster_nav_tools_ws
+cd ~/ouster_nav_tools_ws
 ```
 
-### Option B: copy from another machine
+If the repository was cloned without submodules, initialize them:
 
-From a working machine, create a slim archive of the folders that actually matter:
+```bash
+git submodule update --init --recursive
+```
+
+Pull future updates and pinned submodule revisions with:
+
+```bash
+cd ~/ouster_nav_tools_ws
+./update.sh
+```
+
+`update.sh` does not update the installer-managed Autoware tree. Re-run the
+CenterPoint installer when you intentionally want a new Autoware revision.
+
+### Option B: transfer a working checkout
+
+Use this only when the target machine cannot clone the repository. From a
+working checkout, create a transfer archive:
 
 ```bash
 cd ~/ouster_nav_tools_ws
@@ -168,6 +189,7 @@ tar czf ouster_nav_tools_ws_src.tar.gz \
   --exclude='*/.git' --exclude='*/.git/*' \
   --exclude='*/__pycache__' --exclude='*/__pycache__/*' \
   --exclude='*.engine' \
+  SETUP.md README.md AGENTS.md update.sh \
   src/nav_launcher \
   src/nav_bag_control \
   src/Traversability \
@@ -180,11 +202,12 @@ Then on the new machine, extract it and make the helper scripts executable:
 ```bash
 cd ~/ouster_nav_tools_ws
 tar xzf /path/to/ouster_nav_tools_ws_src.tar.gz
-chmod +x src/nav_launcher/scripts/*.sh
+chmod +x src/nav_launcher/scripts/*.sh update.sh
 ```
 
-The model files under `resources/centerpoint` are not downloaded automatically.
-Make sure they are in your copy.
+The ONNX models and their parameter files are included in `resources/centerpoint`.
+The generated `.engine` files are intentionally excluded and must be rebuilt on
+the target machine.
 
 You normally do **not** need to copy `src/autoware`; the CenterPoint installer
 will clone and import it. If you copy an existing `src/autoware`, include its
@@ -197,13 +220,13 @@ If you copy files through Windows, remember that shell scripts need Unix line
 endings. If you see `bad interpreter` errors, run:
 
 ```bash
-sed -i 's/\r$//' src/nav_launcher/scripts/*.sh
+sed -i 's/\r$//' src/nav_launcher/scripts/*.sh update.sh
 ```
 
 
 ## 5.1 Install ROS package dependencies
 
-After copying the packages, install their apt/rosdep dependencies:
+After cloning or copying the workspace, install the package dependencies:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
@@ -405,7 +428,7 @@ For the dummy lidar replay (the default PCD is
 ros2 launch nav_launcher dummy_lidar.launch.py
 ```
 
-The sample PCD must exist; Option B copies it, and `pcd_path` overrides it.
+The sample PCD is included in the repository; `pcd_path` overrides it.
 
 Or point it at a specific PCD file:
 
@@ -626,21 +649,24 @@ or add them to the converter node parameters in the launch file.
 
 ## 14. Quick checklist for moving to another machine
 
-- Source packages:
-  - `src/nav_launcher`
-  - `src/nav_bag_control`
-  - `src/Traversability`
+- Clone the workspace repository with submodules:
+  - `git clone --recurse-submodules https://github.com/WilliamFlinchbaugh/ouster_nav_tools_ws.git`
+- If the repository was already cloned, initialize submodules:
+  - `git submodule update --init --recursive`
+- Pull later updates with:
+  - `./update.sh`
 - Model files:
-  - `resources/centerpoint`
-  - `resources/frame_000016.pcd` (dummy mode sample)
+  - `resources/centerpoint` is included in the repository
+  - `resources/frame_000016.pcd` is included for dummy mode
 - Helper scripts:
   - `src/nav_launcher/scripts/*.sh`
+  - `update.sh`
 - ROS dependencies:
   - run the `rosdep install` command from Section 5.1
 - PCAP rebuild materials, only if needed:
   - `src/ouster_ros_src`
 - Do not copy `build/`, `install/`, `log/`, `.git`, or `__pycache__/`
-- Delete copied `.engine` files, then rebuild engines on the new machine
+- Do not copy `.engine` files; rebuild them on the new machine
 - Make scripts executable if you copy them manually
 - Use `use_centerpoint:=false` if the new machine has no GPU or no TensorRT
 
