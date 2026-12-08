@@ -13,7 +13,7 @@ bash src/nav_launcher/scripts/build_nav_stack.sh
 ## Use
 
 The panel is included in `nav_launcher/rviz/config.rviz` as **Bag Control**.
-Recordings are saved under `${NAV_TEST_WS_ROOT:-$HOME/nav_test_ws}/bags/`.
+Recordings are saved under `${OUSTER_NAV_TOOLS_WS_ROOT:-$HOME/ouster_nav_tools_ws}/bags/`.
 
 - **Ouster point cloud only** records `/ouster/points`.
 - **All topics** records every non-hidden topic, which is useful for full-system replay.

@@ -3,7 +3,7 @@
 <package format="3">
   <name>nav_bag_control</name>
   <version>0.1.0</version>
-  <description>RViz panel for recording and replaying ROS 2 bags in the nav_test_ws visualization stack.</description>
+  <description>RViz panel for recording and replaying ROS 2 bags in the ouster_nav_tools_ws visualization stack.</description>
   <maintainer email="williamflinchbaugh@gmail.com">William Flinchbaugh</maintainer>
   <license>Apache-2.0</license>
 

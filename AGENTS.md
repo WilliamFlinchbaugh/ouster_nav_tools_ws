@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-`~/nav_test_ws` is a ROS 2 Jazzy colcon workspace for an Ouster/Nav2/Autoware visualization stack.
+`~/ouster_nav_tools_ws` is a ROS 2 Jazzy colcon workspace for an Ouster/Nav2/Autoware visualization stack.
 
 - `src/nav_launcher/` — first-party `ament_python` package: launch files in `launch/`, nodes in `nav_launcher/node/`, configs in `config/`, RViz setup in `rviz/`, helper scripts in `scripts/`, and tests in `test/`.
 - `src/Traversability/` — first-party `ament_cmake` package `traversability_gridmap`: C++ sources in `src/`, headers in `include/`, launch files in `launch/`.
@@ -52,4 +52,4 @@ Pull requests should include a description, testing evidence, linked issues, and
 
 ## Configuration Notes
 
-The workspace path is hard-coded as `~/nav_test_ws` in scripts and launch files; keep that location or update all references. Do not commit generated build artifacts, TensorRT engines, or ad hoc capture files; keep only intentional sample assets under `resources/`. Consult `SETUP.md` before changing launch arguments or sensor parameters.
+The workspace path is hard-coded as `~/ouster_nav_tools_ws` in scripts and launch files; keep that location or update all references. Do not commit generated build artifacts, TensorRT engines, or ad hoc capture files; keep only intentional sample assets under `resources/`. Consult `SETUP.md` before changing launch arguments or sensor parameters.

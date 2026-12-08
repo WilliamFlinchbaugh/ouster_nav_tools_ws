@@ -1,4 +1,4 @@
-# nav_test_ws
+# ouster_nav_tools_ws
 
 Ouster + Nav2 + Autoware CenterPoint visualization workspace.
 
@@ -8,8 +8,8 @@ Clone the workspace with its first-party submodules:
 
 ```bash
 git clone --recurse-submodules --jobs 4 \
-  https://github.com/WilliamFlinchbaugh/nav_test_ws.git ~/nav_test_ws
-cd ~/nav_test_ws
+  https://github.com/WilliamFlinchbaugh/ouster_nav_tools_ws.git ~/ouster_nav_tools_ws
+cd ~/ouster_nav_tools_ws
 ```
 
 If the repository was cloned without submodules, initialize them:
@@ -25,7 +25,7 @@ and is intentionally not part of this repository.
 ## Updating
 
 ```bash
-cd ~/nav_test_ws
+cd ~/ouster_nav_tools_ws
 ./update.sh
 ```
 

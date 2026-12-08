@@ -1,4 +1,4 @@
-# nav_test_ws full setup guide
+# ouster_nav_tools_ws full setup guide
 
 This guide explains how to set up the Ouster + Nav2 + CenterPoint visualization
 stack on a fresh Ubuntu/ROS 2 Jazzy host. It is written to be copied to another
@@ -100,14 +100,14 @@ rosdep update
 
 ## 4. Workspace layout and model files
 
-The commands below assume `~/nav_test_ws`. The scripts and launch defaults use
-`${NAV_TEST_WS_ROOT:-$HOME/nav_test_ws}`; set `NAV_TEST_WS_ROOT` if you relocate
-the workspace, and replace `~/nav_test_ws` in the shell commands below.
+The commands below assume `~/ouster_nav_tools_ws`. The scripts and launch defaults use
+`${OUSTER_NAV_TOOLS_WS_ROOT:-$HOME/ouster_nav_tools_ws}`; set `OUSTER_NAV_TOOLS_WS_ROOT` if you relocate
+the workspace, and replace `~/ouster_nav_tools_ws` in the shell commands below.
 
 A useful workspace layout looks like:
 
 ```text
-~/nav_test_ws
+~/ouster_nav_tools_ws
 ├── resources/
 │   ├── centerpoint/
 │   │   ├── pts_voxel_encoder.onnx
@@ -126,12 +126,12 @@ A useful workspace layout looks like:
 Copy your model files into:
 
 ```bash
-mkdir -p ~/nav_test_ws/resources/centerpoint
+mkdir -p ~/ouster_nav_tools_ws/resources/centerpoint
 # copy the ONNX + param files there, or use:
-# cp -r /path/to/centerpoint/* ~/nav_test_ws/resources/centerpoint/
+# cp -r /path/to/centerpoint/* ~/ouster_nav_tools_ws/resources/centerpoint/
 #
 # Dummy mode also needs a sample PCD:
-# cp /path/to/frame_000016.pcd ~/nav_test_ws/resources/
+# cp /path/to/frame_000016.pcd ~/ouster_nav_tools_ws/resources/
 ```
 
 The setup creates two engine files automatically beside the ONNX files:
@@ -150,9 +150,9 @@ There are two ways to move the stack to another host.
 If your code is already in Git, do something like:
 
 ```bash
-git clone <your-nav_launcher-repo> ~/nav_test_ws/src/nav_launcher
-git clone <your-nav_bag_control-repo> ~/nav_test_ws/src/nav_bag_control
-git clone <your-Traversability-repo> ~/nav_test_ws/src/Traversability
+git clone <your-nav_launcher-repo> ~/ouster_nav_tools_ws/src/nav_launcher
+git clone <your-nav_bag_control-repo> ~/ouster_nav_tools_ws/src/nav_bag_control
+git clone <your-Traversability-repo> ~/ouster_nav_tools_ws/src/Traversability
 ```
 
 ### Option B: copy from another machine
@@ -160,8 +160,8 @@ git clone <your-Traversability-repo> ~/nav_test_ws/src/Traversability
 From a working machine, create a slim archive of the folders that actually matter:
 
 ```bash
-cd ~/nav_test_ws
-tar czf nav_test_ws_src.tar.gz \
+cd ~/ouster_nav_tools_ws
+tar czf ouster_nav_tools_ws_src.tar.gz \
   --exclude='*/build' --exclude='*/build/*' \
   --exclude='*/install' --exclude='*/install/*' \
   --exclude='*/log' --exclude='*/log/*' \
@@ -178,8 +178,8 @@ tar czf nav_test_ws_src.tar.gz \
 Then on the new machine, extract it and make the helper scripts executable:
 
 ```bash
-cd ~/nav_test_ws
-tar xzf /path/to/nav_test_ws_src.tar.gz
+cd ~/ouster_nav_tools_ws
+tar xzf /path/to/ouster_nav_tools_ws_src.tar.gz
 chmod +x src/nav_launcher/scripts/*.sh
 ```
 
@@ -207,7 +207,7 @@ After copying the packages, install their apt/rosdep dependencies:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd "${NAV_TEST_WS_ROOT:-$HOME/nav_test_ws}"
+cd "${OUSTER_NAV_TOOLS_WS_ROOT:-$HOME/ouster_nav_tools_ws}"
 rosdep install --rosdistro jazzy \
   --from-paths src/nav_launcher src/nav_bag_control src/Traversability \
   --ignore-src --skip-keys autoware_lidar_centerpoint -r -y
@@ -240,7 +240,7 @@ If TensorRT is missing, the easiest supported path is to use the Autoware
 Ansible setup:
 
 ```bash
-cd ~/nav_test_ws
+cd ~/ouster_nav_tools_ws
 if [[ ! -d src/autoware/.git ]]; then
   mkdir -p src/autoware
   git clone --depth 1 --single-branch \
@@ -283,7 +283,7 @@ expects CUDA/TensorRT; the model files are needed later when building engines.
 Run the helper script from the workspace root:
 
 ```bash
-cd ~/nav_test_ws
+cd ~/ouster_nav_tools_ws
 bash src/nav_launcher/scripts/install_autoware_lidar_centerpoint.sh
 ```
 
@@ -311,7 +311,7 @@ After the install finishes, verify the package is visible:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/nav_test_ws/install/setup.bash
+source ~/ouster_nav_tools_ws/install/setup.bash
 ros2 pkg list | grep -q '^autoware_lidar_centerpoint$'
 ```
 
@@ -325,7 +325,7 @@ For the visualization stack, build only `nav_launcher`,
 `nav_bag_control`, and `traversability_gridmap`:
 
 ```bash
-cd ~/nav_test_ws
+cd ~/ouster_nav_tools_ws
 bash src/nav_launcher/scripts/build_nav_stack.sh
 ```
 
@@ -365,8 +365,8 @@ Remove any engine files copied from another machine, then build the TensorRT
 engines from the ONNX files:
 
 ```bash
-cd "${NAV_TEST_WS_ROOT:-$HOME/nav_test_ws}"
-rm -f "${NAV_TEST_WS_ROOT:-$HOME/nav_test_ws}"/resources/centerpoint/*.engine
+cd "${OUSTER_NAV_TOOLS_WS_ROOT:-$HOME/ouster_nav_tools_ws}"
+rm -f "${OUSTER_NAV_TOOLS_WS_ROOT:-$HOME/ouster_nav_tools_ws}"/resources/centerpoint/*.engine
 bash src/nav_launcher/scripts/build_centerpoint_engines.sh
 ```
 
@@ -395,11 +395,11 @@ Source the environment before launching:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/nav_test_ws/install/setup.bash
+source ~/ouster_nav_tools_ws/install/setup.bash
 ```
 
 For the dummy lidar replay (the default PCD is
-`$HOME/nav_test_ws/resources/frame_000016.pcd`):
+`$HOME/ouster_nav_tools_ws/resources/frame_000016.pcd`):
 
 ```bash
 ros2 launch nav_launcher dummy_lidar.launch.py
@@ -413,7 +413,7 @@ Or point it at a specific PCD file:
 ros2 launch nav_launcher dummy_lidar.launch.py pcd_path:=/path/to/cloud.pcd
 ```
 
-For the real Ouster sensor, first check `~/nav_test_ws/src/nav_launcher/config/driver_params.yaml`
+For the real Ouster sensor, first check `~/ouster_nav_tools_ws/src/nav_launcher/config/driver_params.yaml`
 and update the sensor hostname / UDP settings if needed. Then run:
 
 ```bash
@@ -436,7 +436,7 @@ ros2 launch nav_launcher dummy_lidar.launch.py model_path:=/path/to/resources/ce
 ## 10.1 Record and replay from RViz
 
 The RViz configuration includes a **Bag Control** panel for non-programmer use.
-Recordings are saved under `${NAV_TEST_WS_ROOT:-$HOME/nav_test_ws}/bags/`.
+Recordings are saved under `${OUSTER_NAV_TOOLS_WS_ROOT:-$HOME/ouster_nav_tools_ws}/bags/`.
 
 - **Ouster point cloud only** records `/ouster/points`.
 - **All topics** records every non-hidden topic for full-system replay.
@@ -454,11 +454,11 @@ played.
 The equivalent terminal commands remain available:
 
 ```bash
-ros2 bag record -o ~/nav_test_ws/bags/my_bag --topics /ouster/points
-ros2 bag record --all-topics -o ~/nav_test_ws/bags/my_full_bag
-ros2 bag play ~/nav_test_ws/bags/my_bag
-ros2 launch nav_launcher replay.launch.py bag_path:=$HOME/nav_test_ws/bags/my_bag mode:=visualize
-ros2 launch nav_launcher replay.launch.py bag_path:=$HOME/nav_test_ws/bags/my_full_bag mode:=full
+ros2 bag record -o ~/ouster_nav_tools_ws/bags/my_bag --topics /ouster/points
+ros2 bag record --all-topics -o ~/ouster_nav_tools_ws/bags/my_full_bag
+ros2 bag play ~/ouster_nav_tools_ws/bags/my_bag
+ros2 launch nav_launcher replay.launch.py bag_path:=$HOME/ouster_nav_tools_ws/bags/my_bag mode:=visualize
+ros2 launch nav_launcher replay.launch.py bag_path:=$HOME/ouster_nav_tools_ws/bags/my_full_bag mode:=full
 ```
 
 ## 10.2 Replay an Ouster PCAP
@@ -468,7 +468,7 @@ same stack as the live sensor:
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-source ~/nav_test_ws/install/setup.bash
+source ~/ouster_nav_tools_ws/install/setup.bash
 
 ros2 launch nav_launcher pcap.launch.py \
   pcap_path:=/path/to/recording.pcap \
@@ -489,11 +489,11 @@ builds omit it. If the launch reports that `os_pcap` is missing, rebuild
 ```bash
 sudo apt install -y libpcap-dev libtins-dev
 
-mkdir -p ~/nav_test_ws/src/ouster_ros_src
+mkdir -p ~/ouster_nav_tools_ws/src/ouster_ros_src
 git clone -b ros2 --recurse-submodules \
   https://github.com/ouster-lidar/ouster-ros.git \
-  ~/nav_test_ws/src/ouster_ros_src
-cd ~/nav_test_ws
+  ~/ouster_nav_tools_ws/src/ouster_ros_src
+cd ~/ouster_nav_tools_ws
 colcon build --packages-up-to ouster_ros --cmake-args -DBUILD_PCAP=ON
 source install/setup.bash
 ros2 pkg executables ouster_ros | grep os_pcap
@@ -567,7 +567,7 @@ setup, then rebuild the engines.
 This means the Autoware package is not built or sourced. Re-run:
 
 ```bash
-cd ~/nav_test_ws
+cd ~/ouster_nav_tools_ws
 bash src/nav_launcher/scripts/install_autoware_lidar_centerpoint.sh
 source /opt/ros/jazzy/setup.bash
 source install/setup.bash
@@ -578,10 +578,10 @@ source install/setup.bash
 Check that all model-bundle files exist:
 
 ```bash
-ls -l ~/nav_test_ws/resources/centerpoint/pts_voxel_encoder.onnx \
-      ~/nav_test_ws/resources/centerpoint/pts_backbone_neck_head.onnx \
-      ~/nav_test_ws/resources/centerpoint/ml_package.param.yaml \
-      ~/nav_test_ws/resources/centerpoint/detection_class_remapper.param.yaml
+ls -l ~/ouster_nav_tools_ws/resources/centerpoint/pts_voxel_encoder.onnx \
+      ~/ouster_nav_tools_ws/resources/centerpoint/pts_backbone_neck_head.onnx \
+      ~/ouster_nav_tools_ws/resources/centerpoint/ml_package.param.yaml \
+      ~/ouster_nav_tools_ws/resources/centerpoint/detection_class_remapper.param.yaml
 ```
 
 If any are missing, copy the complete bundle into that folder or pass

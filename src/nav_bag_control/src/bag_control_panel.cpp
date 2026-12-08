@@ -210,11 +210,11 @@ void BagControlPanel::onInitialize()
 
 QString BagControlPanel::bagRoot() const
 {
-  const QString workspace_root = qEnvironmentVariable("NAV_TEST_WS_ROOT");
+  const QString workspace_root = qEnvironmentVariable("OUSTER_NAV_TOOLS_WS_ROOT");
   if (!workspace_root.isEmpty()) {
     return QDir(workspace_root).absoluteFilePath("bags");
   }
-  return QDir::home().absoluteFilePath("nav_test_ws/bags");
+  return QDir::home().absoluteFilePath("ouster_nav_tools_ws/bags");
 }
 
 QString BagControlPanel::selectedBagPath() const
