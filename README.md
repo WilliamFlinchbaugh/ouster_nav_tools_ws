@@ -8,7 +8,7 @@ Clone the workspace with its first-party submodules:
 
 ```bash
 git clone --recurse-submodules --jobs 4 \
-  <repository-url> ~/nav_test_ws
+  https://github.com/WilliamFlinchbaugh/nav_test_ws.git ~/nav_test_ws
 cd ~/nav_test_ws
 ```
 
