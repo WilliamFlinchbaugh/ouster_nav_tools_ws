@@ -1,0 +1,6 @@
+[submodule "src/nav_launcher"]
+	path = src/nav_launcher
+	url = https://github.com/WilliamFlinchbaugh/nav_launcher.git
+[submodule "src/Traversability"]
+	path = src/Traversability
+	url = https://github.com/WilliamFlinchbaugh/Traversability.git
